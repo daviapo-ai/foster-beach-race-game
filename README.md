@@ -2,6 +2,8 @@
 
 **Hurdle Hare**: a cartoon bunny races a tricky turtle along Chicago's lakefront, from Foster Beach to Lincoln Park Zoo. Can you beat him to the gate?
 
+**[Play now](https://daviapo-ai.github.io/foster-beach-race-game/)**
+
 ## Play
 
 Open `index.html` in a browser. It needs an internet connection, because it loads the three.js library and a font from the web.
@@ -15,6 +17,8 @@ Open `index.html` in a browser. It needs an internet connection, because it load
 
 Game controller support is included but untested.
 
+Your five fastest times are saved in your browser, on your device only. Use the Share button after a race to challenge a friend.
+
 ## Change it
 
 The whole game is in `index.html`. Speeds and other settings are in `TUNE` near the top of the script.
@@ -25,6 +29,7 @@ Run `npm install` and `npx playwright install chromium`, then:
 
 - `npm run test:balance` simulates 100 races at five skill levels and prints the results
 - `npm run test:controls` checks steering, jumping, rolling and pausing
+- `npm run test:leaderboard` checks saved times, names and sharing
 - `npm run screenshots` saves pictures to `tests/screenshots/`
 
 ## Map data

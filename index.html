@@ -34,26 +34,36 @@ li{display:flex;justify-content:space-between}li.me{color:var(--sun)}
 #news{position:absolute;left:0;right:0;top:138px;text-align:center;font-size:clamp(22px,4vw,32px);color:var(--sun)}
 #mini{position:fixed;right:14px;top:84px;display:flex;gap:8px}
 #mini button{font-size:16px;min-height:44px;padding:4px 14px;border-width:4px;border-radius:12px;box-shadow:none;background:var(--ink)}
+#beat{position:absolute;left:18px;top:80px;font-size:19px;-webkit-text-stroke-width:5px}
+#rec{font-size:34px;color:#fff;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.alt{background:#1f8fc4}
+#top[hidden],#help[hidden]{display:none}
+#name{font:inherit;width:8.5em;padding:0 6px;color:var(--ink);background:#fff;border:0;border-radius:6px;user-select:text;-webkit-user-select:text;touch-action:auto}
+.pick{user-select:all;-webkit-user-select:all}
+.conf{position:fixed;top:-20px;width:11px;height:17px;pointer-events:none;animation:fall 2s linear forwards}@keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
+@media(max-width:480px){.foot{gap:10px}button{font-size:23px;padding:6px 20px}.keys{font-size:16px;padding:8px 14px}ol{font-size:19px;padding:8px 16px}}
+@media(max-height:520px){.panel{padding:10px 12px}h1,h2{font-size:44px}#rec{font-size:22px}.foot{gap:8px}ol{font-size:16px;padding:6px 14px}.keys{font-size:14px;padding:6px 12px}button{font-size:20px;min-height:44px;padding:4px 18px}#end .foot{grid-template-columns:1fr 1fr;align-items:center;width:100%;max-width:720px}#end #table{grid-row:1/3;grid-column:2}}
 </style></head><body>
 <canvas id="c" aria-label="Rabbit hurdle race"></canvas>
 <div id="hud" hidden>
- <div id="bar"></div><div id="car" class="o"></div><div id="time" class="o"></div>
+ <div id="bar"></div><div id="car" class="o"></div><div id="beat" class="o"></div><div id="time" class="o"></div>
  <div id="place" class="o"></div><div id="streak" class="o"></div><canvas id="map" width="264" height="264" aria-label="Map of the real route"></canvas><div id="msg" class="o" aria-live="polite"></div><div id="news" class="o" aria-live="polite"></div>
 </div>
 <div id="mini"><button id="mute">Sound on</button><button id="pause" hidden>Pause</button></div>
 <div id="title" class="panel"><h1>Hurdle Hare</h1><div class="foot">
- <button id="go">Start race</button>
+ <div class="row"><button id="go">Start race</button><button id="times" class="alt">Leaderboard</button></div>
+ <ol id="top" aria-label="Fastest times" hidden></ol>
  <div class="keys" id="help">Beat the turtle to the zoo! Hold left or right to steer. Up or Space jumps the red hurdles. Down rolls under the blue banners. The turtle cheats, but he can never resist a hot dog.</div>
  <div class="keys credit">Route from real map data: © OpenStreetMap contributors, Overture Maps Foundation</div>
 </div></div>
-<div id="end" class="panel" hidden><h2 id="res"></h2><div class="foot"><ol id="table"></ol><div class="keys" id="best"></div><button id="again">Race again</button></div></div>
+<div id="end" class="panel" hidden><div><h2 id="res"></h2><div id="rec" class="o" hidden>New record!</div></div><div class="foot"><div class="keys" id="best"></div><ol id="table" aria-label="Fastest times"></ol><div class="row"><button id="again">Race again</button><button id="share" class="alt">Share</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 if(!window.THREE){$('help').textContent='The 3D library did not load. Check your connection and reload the page.';$('go').hidden=true;throw Error('three missing')}
 const T=THREE,LEN=1110,LANE=2.1,START=80,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TUNE={top:17,accel:9,jump:8.6,gravity:24,roll:.7,carrotBoost:2.6,rigged:true,rigStart:150,turtle:19.3,trickEvery:[4,7],distractEvery:[7,11]};
+const TUNE={top:17,accel:9,jump:8.6,gravity:24,roll:.7,carrotBoost:2.6,rigged:true,rigStart:150,turtle:17.8,trickEvery:[2.4,4.2],distractEvery:[16,24]};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,laneX=l=>(l-1.5)*LANE;
 
@@ -253,6 +263,7 @@ const props={};for(const k of['pigeon','pizza','hotdog','nap']){props[k]=new T.G
 blob(props.pigeon,0xffffff,0,0,0,.17,.16,.28);blob(props.pigeon,0xffffff,0,.16,-.2,.1,.12,.1);blob(props.pigeon,0xff9a1f,0,.14,-.32,.025,.025,.06,0);const wings=[-1,1].map(d=>{const w=pivot(props.pigeon,d*.1,.08,0);blob(w,0xb4bccb,d*.26,0,.02,.28,.03,.15,.01);return w});
 {const g=props.pizza,c=(r,h,y,col)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r*.94,h,20),lam(col));m.position.y=y;m.castShadow=true;g.add(m)};c(.6,.3,.75,0xd89a4a);c(.52,.04,.91,0xd8402a);for(let i=0;i<7;i++)blob(g,i%2?0xffd86a:0xa82a20,Math.cos(i*.9)*.3,.94,Math.sin(i*.9)*.3,.11,.03,.11,0);c(.08,.6,.3,0x8a8a94);c(.3,.05,.03,0x8a8a94)}
 function dog(g,y){blob(g,0xe8a85a,0,y,0,.5,.15,.2);blob(g,0xc8452e,0,y+.12,0,.56,.1,.1);for(let i=0;i<5;i++)blob(g,i%2?0x58b83a:0xffd23c,-.32+i*.16,y+.21,i%2?.03:-.03,.07,.035,.05,0)}dog(props.hotdog,.35);
+const TRICKS={cut:'Turtle left the track! Is that allowed?',dash:'Turtle does a shell dash!',ride:'Turtle borrowed a scooter!',bump:'Turtle bumped you!',peel:'Turtle dropped banana peels!',carrots:'Turtle ate your carrots!',swap:'Turtle swapped your next jump!'};
 const NEWS={pigeon:'Turtle is chasing a seagull!',pizza:'Turtle stopped for deep dish!',nap:'Turtle is taking a nap!',hotdog:'Hot dog! Turtle has to have a bite!'};
 const drops=[];function peel(s,lane){const g=new T.Group();at(s,laneX(lane),.1,g.position);for(let i=0;i<4;i++){const p=pivot(g,0,0,0);blob(p,0xffe135,.3,0,0,.34,.07,.13);p.rotation.y=i*1.57}blob(g,0x8a5a2c,0,.2,0,.07,.18,.07);scene.add(g);drops.push({s,lane,g})}
 const dustM=new T.SpriteMaterial({map:tex(64,64,g=>{const q=g.createRadialGradient(32,32,4,32,32,31);q.addColorStop(0,'rgba(255,246,230,.75)');q.addColorStop(1,'rgba(255,246,230,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false}),dust=[...Array(22)].map(()=>{const p=new T.Sprite(dustM);p.visible=false;p.t=1;scene.add(p);return p});let dustI=0,dustT=0;
@@ -291,10 +302,23 @@ function music(){if(!ac||mode!=='race')return;if(nextBeat<ac.currentTime)nextBea
 
 // ---------- race state ----------
 let mode='title',clock=0,count=0,shake=0,carrots=0,streak=0,bestStreak=0,msgT=0,endT=0,paused=false,want=null,wantT=0;let newsT=0,zone=-1;const ZONES=[[START,'Foster Beach'],[TRAIL,'Montrose Harbor'],[GOLF[0],'Marovitz Golf Course'],[BIRD[0],'Bird Sanctuary'],[HARB[0],'Belmont Harbor'],[HARB[1],'Lakefront Trail'],[PARK,'Lincoln Park'],[LEN-60,'Almost at the zoo!']];const QUIPS=['He says he let you get close.','He stopped twice for snacks. Still won.','The judges are also turtles.','He would like a rematch. He will win that too.','Slow and steady, with rocket skates.'];const me=racers[0],tur=racers[1];
-let best=null;try{best=+localStorage.getItem('hurdle-hare-best')||null}catch(e){}
+// ---------- leaderboard: the five fastest times, kept on this device ----------
+const GAME_URL=location.hostname.endsWith('.github.io')?location.origin+location.pathname:'https://claude.ai/artifact/YTrBagYJjD4G6SWvXuj9ew';
+let top5=[],turBest=null,myName='',entry=null,lastTime=0;
+try{const d=JSON.parse(localStorage.getItem('hurdle-hare-top')||'null'),old=+localStorage.getItem('hurdle-hare-best');if(d){top5=(d.top||[]).filter(e=>e&&e.t>0).map(e=>({n:String(e.n||'').slice(0,10),t:+e.t})).slice(0,5);turBest=d.turtle>0?d.turtle:null;myName=String(d.name||'').slice(0,10)}else if(old>0)top5=[{n:'You',t:old}]}catch(e){}
+function save(){try{localStorage.setItem('hurdle-hare-top',JSON.stringify({top:top5,turtle:turBest,name:myName}))}catch(e){}}
+function record(time,turtleTime){lastTime=time;entry={n:myName,t:time};const was=top5[0];top5.push(entry);top5.sort((a,b)=>a.t-b.t);top5.length=Math.min(5,top5.length);if(!top5.includes(entry))entry=null;if(turtleTime&&(!turBest||turtleTime<turBest))turBest=turtleTime;save();return entry&&top5[0]===entry&&(!was||time<was.t)}
+function board(el,edit){el.textContent='';if(!top5.length){const li=document.createElement('li');li.textContent='No times yet. Be the first!';el.append(li);return}
+ const lead=Math.min(turBest||99999,top5[0].t-.11);[{n:'Turtle',t:lead,turtle:true},...top5].forEach((e,i)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');b.textContent=fmt(e.t);a.textContent=i+1+'  ';
+ if(edit&&e===entry){li.className='me';const f=document.createElement('input');f.id='name';f.maxLength=10;f.placeholder='Your name';f.setAttribute('aria-label','Your name for the leaderboard');f.autocomplete='off';f.value=e.n;f.oninput=()=>{e.n=myName=f.value.trim();save()};a.append(f)}else a.append(e.n||'Bunny');li.append(a,b);el.append(li)})}
+function confetti(){if(calm)return;for(let i=0;i<44;i++){const s=document.createElement('i');s.className='conf';s.style.cssText=`left:${Math.random()*100}%;background:${['#ffd23c','#e8332a','#35b6e8','#5fc05a','#fff'][i%5]};animation-delay:${Math.random()*.7}s;animation-duration:${1.8+Math.random()*1.4}s`;s.onanimationend=()=>s.remove();document.body.append(s)}}
+async function share(){const b=$('share'),text=`I ran from Foster Beach to Lincoln Park Zoo in ${fmt(lastTime)}. Beat that!`,full=text+' '+GAME_URL,done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Share',2200)};
+ if(navigator.share)try{await navigator.share({title:'Hurdle Hare',text,url:GAME_URL});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(full);return done('Copied!')}catch(e){}
+ const a=document.createElement('textarea');a.value=full;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(ok)done('Copied!');else{$('best').textContent=full;$('best').classList.add('pick')}}
 function news(t){$('news').textContent=t;newsT=1.8}
-function reset(){rigLead=null;zone=-1;things.forEach(t=>t.extra&&scene.remove(t.g));things.length=0;things.push(...course);drops.forEach(d=>scene.remove(d.g));drops.length=0;racers.forEach(r=>Object.assign(r,{s:START-(r.me?0:.6),lane:r.home,x:laneX(r.home),tx:laneX(r.home),cut:0,wanT:2,h:0,vy:0,v:0,roll:0,stun:0,safe:0,boost:0,mud:0,next:0,done:0,fun:0,why:'',dash:0,trickT:3,funT:between(TUNE.distractEvery),phase:r.i,spin:0,plan:null}));things.forEach(t=>{t.gone=false;t.fall=0;t.g.rotation.x=0;t.g.visible=true});clock=carrots=streak=bestStreak=endT=shake=0;want=null}
-function begin(){sound();reset();mode='count';count=3.2;$('title').hidden=$('end').hidden=true;$('hud').hidden=$('pause').hidden=false;document.activeElement?.blur()}
+function reset(){rigLead=null;zone=-1;things.forEach(t=>t.extra&&scene.remove(t.g));things.length=0;things.push(...course);drops.forEach(d=>scene.remove(d.g));drops.length=0;racers.forEach(r=>Object.assign(r,{s:START-(r.me?0:.6),lane:r.home,x:laneX(r.home),tx:laneX(r.home),cut:0,wanT:2,h:0,vy:0,v:0,roll:0,stun:0,safe:0,boost:0,mud:0,next:0,done:0,fun:0,why:'',dash:0,ride:0,trick:'',trickT:3,funT:between(TUNE.distractEvery),phase:r.i,spin:0,plan:null}));things.forEach(t=>{t.gone=false;t.fall=0;t.g.rotation.x=0;t.g.visible=true});clock=carrots=streak=bestStreak=endT=shake=0;want=null}
+function begin(){sound();reset();mode='count';count=3.2;$('title').hidden=$('end').hidden=true;$('hud').hidden=$('pause').hidden=false;$('beat').textContent=top5[0]?'Time to beat '+fmt(top5[0].t):'';document.activeElement?.blur()}
 function say(t,d=.8){$('msg').textContent=t;msgT=d}
 const held={left:0,right:0,stick:0},EDGE=3.75,laneOf=x=>clamp(Math.round(x/LANE+1.5),0,3);
 function steerTo(x){if(paused||mode!=='race'||me.done)return;me.tx=clamp(x,-EDGE,EDGE);me.lane=laneOf(me.tx)}
@@ -303,28 +327,38 @@ function act(k){if(paused||mode!=='race'||me.done)return;
  else{want=k;wantT=.16}}
 const jump=r=>{r.vy=TUNE.jump;r.h=.01;r.roll=0},roll=r=>{r.roll=TUNE.roll};
 function hit(r,t){r.stun=.55;r.safe=1;r.v=5;r.roll=0;r.boost=0;t.fall=.01;if(r.me){streak=0;shake=.4;fx.hit();say('Ouch!',.6)}}
-function distract(why){tur.why=why;tur.fun=why==='hotdog'?2.4:1.4+Math.random()*.8;tur.dash=tur.roll=0;tur.funT=between(TUNE.distractEvery);tur.trickT=Math.max(tur.trickT,2);news(NEWS[why])}
-function turtle(dt){const r=tur;if(r.done||me.done){r.dash=r.cut=0;if(r.roll>0)r.roll-=dt;return}
- if(r.fun>0){r.fun-=dt;return}if(rigLead!==null)return;r.dash=Math.max(0,r.dash-dt);if(r.dash>0)r.roll=.1;if(r.cut>0){r.cut-=dt;if(r.cut<=0)r.lane=3;return}
+function distract(why){tur.why=why;tur.fun=why==='hotdog'?2.4:1.4+Math.random()*.8;tur.dash=tur.roll=tur.ride=0;tur.funT=between(TUNE.distractEvery);tur.trickT=Math.max(tur.trickT,2);news(NEWS[why])}
+function turtle(dt){const r=tur;if(r.done||me.done){r.dash=r.cut=r.ride=0;if(r.roll>0)r.roll-=dt;return}
+ if(r.fun>0){r.fun-=dt;return}if(rigLead!==null)return;r.dash=Math.max(0,r.dash-dt);r.ride=Math.max(0,r.ride-dt);if(r.dash>0)r.roll=.1;if(r.cut>0){r.cut-=dt;if(r.cut<=0)r.lane=3;return}
  const clear=!things.some(t=>t.s>r.s-1&&t.s<r.s+11&&(t.type==='hurdle'||t.type==='banner'));
  if((r.wanT-=dt)<0&&clear&&!r.dash){r.wanT=1.2+Math.random()*2;r.lane=clamp(r.lane+(Math.random()<.5?-1:1)*(Math.random()<.3?2:1),0,3)}
  r.funT-=dt;r.trickT-=dt;const lead=r.s-me.s;
  if(r.funT<0&&!r.dash&&r.h===0&&r.s<LEN-60&&!things.some(t=>t.s>r.s-1&&t.s<r.s+7&&(t.type==='hurdle'||t.type==='banner')))return distract(['pigeon','pizza','nap'][Math.random()*3|0]);
- if(r.trickT>0||r.stun)return;
- if(lead<-4&&r.h===0){if(Math.random()<.45){r.cut=2.6;news('Turtle is cheating! He left the track!')}else{r.dash=1.3;news('Turtle does a shell dash!')}}
- else if(lead>5&&lead<45&&Math.random()<.5){peel(r.s-1,me.lane);r.lane=me.lane;news('Turtle dropped a banana peel!')}
- else{const i=things.findIndex(t=>t.lane===me.lane&&t.s>me.s+30&&t.s<me.s+60&&(t.type==='hurdle'||t.type==='banner')&&!t.extra);if(i<0)return;const o=things[i],n=add(o.type==='hurdle'?'banner':'hurdle',o.s,o.lane);things.pop();n.extra=true;n.fall=0;things[i]=n;o.g.visible=false;news('Turtle swapped your next jump!')}
+ if(r.trickT>0||r.dash||r.ride)return;
+ const clearFor=d=>!things.some(t=>!t.gone&&t.s>me.s-1&&t.s<me.s+d&&(t.type==='hurdle'||t.type==='banner')),can=[];
+ if(lead<-2&&r.h===0)can.push('cut','dash','ride');else if(lead<14)can.push('ride');
+ if(Math.abs(lead)<4&&me.h===0&&clearFor(16))can.push('bump','bump');
+ if(lead>5&&lead<45)can.push('peel','peel');
+ const food=lead>0?things.filter(t=>t.type==='carrot'&&!t.gone&&t.s>me.s+12&&t.s<me.s+90).slice(0,4):[];if(food.length)can.push('carrots');
+ const i=things.findIndex(t=>t.lane===me.lane&&t.s>me.s+30&&t.s<me.s+60&&(t.type==='hurdle'||t.type==='banner')&&!t.extra);if(i>=0)can.push('swap');
+ const pool=can.filter(k=>k!==r.trick);if(!pool.length)return;const k=r.trick=pool[Math.random()*pool.length|0];
+ if(k==='cut')r.cut=2.6;else if(k==='dash')r.dash=1.3;else if(k==='ride')r.ride=2.4;
+ else if(k==='bump'){const d=me.x>=r.x?1:-1;steerTo(me.tx+d*LANE);me.v*=.75;shake=.25;fx.hit()}
+ else if(k==='peel'){peel(r.s-1,me.lane);peel(r.s-2.2,me.lane+(me.lane>1?-1:1));r.lane=me.lane}
+ else if(k==='carrots')food.forEach(t=>t.gone=true);
+ else{const o=things[i],n=add(o.type==='hurdle'?'banner':'hurdle',o.s,o.lane);things.pop();n.extra=true;n.fall=0;things[i]=n;o.g.visible=false}
+ news(TRICKS[k]);
  fx.trick();r.trickT=between(TUNE.trickEvery)}
 // The race is rigged. From rigStart metres out the turtle stops being distracted and
 // his gap to the rabbit is steered to a small lead, so he always crosses first.
 let rigLead=null;
 function rig(){const r=tur,left=LEN-me.s;if(!TUNE.rigged||r.done||me.done||left>TUNE.rigStart)return;
- if(rigLead===null){rigLead=r.s-me.s;r.fun=r.stun=r.mud=r.cut=0;if(rigLead<4)news('Turtle found his rocket skates!')}
+ if(rigLead===null){rigLead=r.s-me.s;r.fun=r.stun=r.mud=r.cut=r.ride=0;if(rigLead<4)news('Turtle found his rocket skates!')}
  const k=clamp((TUNE.rigStart-left)/(TUNE.rigStart-14),0,1),e=k*k*(3-2*k),goal=me.s+mix(rigLead,Math.max(3.2,Math.min(rigLead,9)),e);
  if(goal>r.s){r.v=clamp((goal-r.s)*60,me.v,34);r.s=goal}if(rigLead<4&&k<.97)r.dash=.1;
  if(r.s>=LEN)r.done=clock}
 function move(r,dt){
- const target=r.me?TUNE.top+Math.min(streak,12)*.09:TUNE.turtle+clamp((me.s-r.s)*.03,-1.6,1.2)+(r.dash>0?8:0)+(r.cut>0?5:0);
+ const target=r.me?TUNE.top+Math.min(streak,12)*.09:TUNE.turtle+clamp((me.s+6-r.s)*.17,-7,1.6)+(r.dash>0?8:0)+(r.cut>0?5:0)+(r.ride>0?6:0);
  r.stun=Math.max(0,r.stun-dt);r.safe=Math.max(0,r.safe-dt);r.boost=Math.max(0,r.boost-dt);r.mud=Math.max(0,r.mud-dt);
  let vm=target+(r.boost>0?TUNE.carrotBoost:0);if(r.mud>0)vm*=.62;if(r.stun>0)vm=5;if(r.fun>0)vm=r.why==='pigeon'?2.5:0;if(r.done)vm=!r.me&&me.done?clamp((me.s+.2-r.s)*3,0,12):Math.max(0,6-(clock-r.done)*3.2);
  r.v+=clamp(vm-r.v,-(r.fun>0?45:22)*dt,TUNE.accel*(r.dash>0?3:1)*dt);const old=r.s;r.s=Math.min(r.s+r.v*dt,LEN+14+r.i);
@@ -337,13 +371,13 @@ function move(r,dt){
  if(r.done)return;
  while(r.next<things.length&&things[r.next].s<old-1)r.next++;
  for(let i=r.next;i<things.length;i++){const t=things[i],d=t.s-r.s;if(d>9)break;const near=Math.abs(r.x-laneX(t.lane));
-  if(!r.me&&!(r.fun>0)&&!(r.dash>0)&&!(r.cut>0)&&t.lane===r.lane&&d>0&&(t.type==='hurdle'||t.type==='banner')&&d<r.v*.3&&r.plan!==t){r.plan=t;r.flub=Math.random()<.05;if(!r.flub){if(t.type==='hurdle'){if(r.h===0)jump(r)}else roll(r)}}
+  if(!r.me&&!(r.fun>0)&&!(r.dash>0)&&!(r.cut>0)&&t.lane===r.lane&&d>0&&(t.type==='hurdle'||t.type==='banner')&&d<r.v*.3&&r.plan!==t){r.plan=t;if(t.type==='hurdle'){if(r.h===0)jump(r)}else roll(r)}
   if(t.gone)continue;
   if(t.type==='carrot'){if(r.me&&Math.abs(d)<.9&&near<.95&&r.h<1.3){t.gone=true;t.g.visible=false;r.boost=1;carrots++;fx.carrot()}continue}
   if(t.type==='hotdog'){if(r.me&&Math.abs(d)<.9&&near<.95&&r.h<1.3){t.gone=true;t.g.visible=false;if(rigLead!==null)news('Turtle ignored the hot dog!');else if(!tur.done){distract('hotdog');fx.lure()}}continue}
   if(near>1.05||t.s<=old||t.s>r.s)continue;
-  if(t.type==='mud'){if(r.h===0){r.mud=.45;if(r.me){streak=0;fx.mud();say('Splash!',.5)}}continue}
-  if(t.fall||!r.me&&(r.fun>0||r.dash>0||r.cut>0||!r.flub||t!==r.plan))continue;
+  if(t.type==='mud'){if(r.me&&r.h===0){r.mud=.45;streak=0;fx.mud();say('Splash!',.5)}continue}
+  if(t.fall||!r.me)continue;
   const ok=t.type==='hurdle'?r.h>.45:r.roll>0&&r.h<.7;
   if(!ok&&!r.safe)hit(r,t);else if(ok&&r.me){streak++;bestStreak=Math.max(bestStreak,streak);if(streak%5===0){say(streak+' clean!',.8);tone(1046,.2)}}}
  if(r.me)for(const d of drops)if(!d.used&&d.s>old&&d.s<=r.s&&Math.abs(r.x-laneX(d.lane))<1&&r.h<.35&&!r.safe){d.used=true;d.g.visible=false;hit(r,{});say('Slipped!',.7)}
@@ -351,9 +385,11 @@ function move(r,dt){
  if(r.s>=LEN){r.done=clock-(r.s-LEN)/r.v;if(r.me)finish()}}
 const order=()=>[...racers].sort((a,b)=>(a.done&&b.done)?a.done-b.done:a.done?-1:b.done?1:b.s-a.s),nth=n=>['1st','2nd'][n],fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
 function finish(){tur.lane=laneOf(me.x)+(me.x>0?-1:1);tur.fun=0;mode='done';endT=0;const p=order().indexOf(me);$('news').textContent='';say(p?'Turtle wins!':'You win!',2.2);(p?[523,494,440]:[523,659,784,1046]).forEach((f,i)=>tone(f,.3,'square',.12,f,i*.14))}
-function results(){const o=order(),p=o.indexOf(me),old=best;if(!best||me.done<best){best=me.done;try{localStorage.setItem('hurdle-hare-best',best)}catch(e){}}
- $('res').textContent=p?'Turtle wins!':'You win!';$('table').innerHTML=o.map((r,i)=>`<li${r.me?' class="me"':''}><span>${nth(i)} ${r.name}</span><span>${r.done?fmt(r.done):'still running'}</span></li>`).join('');
- $('best').textContent=(p?QUIPS[Math.random()*QUIPS.length|0]+' ':'')+(!old||me.done<old?'New best time: ':'Best time: ')+fmt(best)+'. Longest clean run: '+bestStreak+'. Carrots: '+carrots+'.';$('end').hidden=false;$('hud').hidden=$('pause').hidden=true;$('again').focus({preventScroll:true});mode='end'}
+function results(){const o=order(),p=o.indexOf(me),rec=record(me.done,tur.done);
+ $('res').textContent=p?'Turtle wins!':'You win!';$('rec').hidden=!rec;$('best').classList.remove('pick');
+ $('best').textContent='You '+fmt(me.done)+(tur.done?', turtle '+fmt(tur.done):'')+'. '+(p?QUIPS[Math.random()*QUIPS.length|0]:'');
+ board($('table'),true);$('end').hidden=false;$('hud').hidden=$('pause').hidden=true;if(rec){confetti();[784,988,1175,1568].forEach((f,i)=>tone(f,.25,'square',.1,f,i*.1))}
+ (entry&&!matchMedia('(pointer:coarse)').matches?$('name'):$('again')).focus({preventScroll:true});mode='end'}
 function step(dt){
  if(mode==='count'){const a=Math.ceil(count);count-=dt;const b=Math.ceil(count);if(b!==a&&b>0){say(b,.9);tone(440,.18)}if(count<=0){mode='race';say('Go!',.8);tone(880,.45)}}
  if(mode==='race'||mode==='done'||mode==='end'){clock+=dt;turtle(dt);racers.forEach(r=>{if(r.me)move(r,dt)});move(tur,dt);rig()}
@@ -363,13 +399,13 @@ function step(dt){
 
 // ---------- drawing ----------
 const v3=new T.Vector3(),look=new T.Vector3();let clk=0;
-function pose(r){const p=at(r.s,r.x,r.h,r.root.position),run=clamp(r.v/15,0,1),ph=r.phase,rolling=r.roll>0,air=r.h>0;
+function pose(r){const p=at(r.s,r.x,r.h,r.root.position),ride=r.ride>0,run=ride?.12:clamp(r.v/15,0,1),ph=r.phase,rolling=r.roll>0,air=r.h>0;
  r.root.rotation.y=-p.a+clamp((r.x-r.tx)*.4,-.5,.5);
  const bob=run*Math.abs(Math.sin(ph))*.16,idle=(1-run)*Math.sin(clk*4+r.i)*.03;
- r.b.position.y=rolling?.55:.85+bob*1.15+idle;const nap=r.fun>0&&r.why==='nap',dash=r.dash>0;r.b.rotation.y=dash?clk*22:0;if(nap)r.b.position.y=.4;r.b.rotation.x=nap?-1.35:dash?-1.4:rolling?r.spin:r.stun>0?-.7+Math.sin(clk*30)*.15:air?-.12:-.24*run;
+ r.b.position.y=rolling?.55:.85+bob*1.15+idle;const nap=r.fun>0&&r.why==='nap',dash=r.dash>0;r.b.rotation.y=dash?clk*22:0;if(nap)r.b.position.y=.4;if(ride&&!rolling)r.b.position.y+=.2;r.b.rotation.x=nap?-1.35:dash?-1.4:rolling?r.spin:r.stun>0?-.7+Math.sin(clk*30)*.15:air?-.12:-.24*run;
  r.head.position.y=(rolling?.52:r.i?.9:.84)+Math.sin(ph*2-.8)*.03*run;r.head.rotation.x=rolling?-1:.2*run;
  r.legs.forEach((l,i)=>{const q=ph+(i?Math.PI:0);l.a.rotation.x=rolling?2.2:air?(i?-.75:1.45):(Math.sin(q)*1.05+.22)*run;l.b.rotation.x=rolling?-2.3:air?(i?-.9:-.5):-(.2+1.35*Math.max(0,Math.cos(q)))*run});
- r.arms.forEach((l,i)=>{const cheer=r.done&&r.v<2&&order()[0]===r;l.a.rotation.x=rolling?1.3:cheer?2.7+Math.sin(clk*12+i)*.3:air?(i?2.1:-.6):Math.sin(ph+(i?0:Math.PI))*1.05*run+.06;l.a.rotation.z=(i?1:-1)*(cheer?.25:.14);l.b.rotation.x=rolling?1.5:cheer?.2:.25+1.3*run});
+ r.arms.forEach((l,i)=>{const cheer=r.done&&r.v<2&&order()[0]===r;l.a.rotation.x=rolling?1.3:ride?1.25:cheer?2.7+Math.sin(clk*12+i)*.3:air?(i?2.1:-.6):Math.sin(ph+(i?0:Math.PI))*1.05*run+.06;l.a.rotation.z=(i?1:-1)*(cheer?.25:.14);l.b.rotation.x=rolling?1.5:cheer?.2:.25+1.3*run});
  // squash and stretch
  const stp=clk-(r.pc||0);r.pc=clk;if(r.wasAir&&!air)r.sq=1;r.wasAir=air;r.sq=Math.max(0,(r.sq||0)-stp*5);
  const sy=clamp(1+(air?Math.abs(r.vy)*.02:Math.sin(ph*2)*.05*run)-Math.sin(r.sq*Math.PI)*.3,.6,1.25),sx=1/Math.sqrt(sy);r.b.scale.set(sx,sy,sx);if(!air)r.b.position.y-=(1-sy)*.75;
@@ -383,7 +419,7 @@ function draw(dt){clk+=dt;racers.forEach(pose);alive(clk,me.s);
  at(me.s+8,0,0,sun.target.position);sun.position.copy(sun.target.position).add(SUN);
  for(const c of crowd){c.root.visible=Math.abs(c.s-me.s-40)<90;c.root.position.y=c.y+(calm?0:Math.abs(Math.sin(clk*6+c.s))*.35)}
  for(const k in props){const on=tur.fun>0&&tur.why===k,g=props[k];g.visible=on;if(on){at(tur.s+1.3,tur.x,k==='pigeon'?1.7+Math.sin(clk*5)*.25:0,g.position);g.rotation.y=-g.position.a}}
- wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clk*22)*.9);
+ wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clk*22)*.9);scooter.visible=tur.ride>0;
  bubble.visible=tur.fun>0||tur.trickT<.5&&mode==='race'&&!tur.done;if(bubble.visible){bubble.material=bub[tur.fun>0?(tur.why==='nap'?'Zz':'?'):'!'];at(tur.s,tur.x+.5,2.35,bubble.position)}
  for(const t of things){const d=t.s-me.s;t.g.visible=!t.gone&&d>-3.6&&d<190;if(t.type==='carrot'||t.type==='hotdog')t.g.rotation.y=clk*3+t.s;if(t.fall){t.fall=Math.min(1,t.fall+dt*4);t.g.rotation.x=-t.fall*1.45}}
  const wide=innerWidth<innerHeight?1.25:1;
@@ -404,7 +440,7 @@ function drawMap(){const g=mapC,c=real(me.s),k=1.55;g.setTransform(1,0,0,1,0,0);
 // ---------- input ----------
 const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'roll',KeyS:'roll'};
 function pause(p){if(mode!=='race'&&mode!=='count')return;paused=p;$('pause').textContent=p?'Resume':'Pause';$('msg').textContent=p?'Paused':'';msgT=.1}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyP'||e.code==='Escape')return pause(!paused);if(e.code==='KeyM')return $('mute').click();const k=KEYS[e.code];
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur();$('again').focus({preventScroll:true})}return}if(e.code==='KeyP'||e.code==='Escape')return pause(!paused);if(e.code==='KeyM')return $('mute').click();const k=KEYS[e.code];
  if(mode==='title'||mode==='end'){if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();begin()}return}
  if(k){e.preventDefault();if(k in held)held[k]=1;else if(!e.repeat)act(k)}});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k in held)held[k]=0});
@@ -414,10 +450,12 @@ addEventListener('pointermove',e=>{if(!tp)return;const x=e.clientX-tp.x,y=e.clie
 addEventListener('pointerup',()=>{if(tp&&!tp.used&&!tp.drag)act('jump');tp=null});addEventListener('pointercancel',()=>tp=null);
 let padOld={};function pad(){const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!g)return;const b=i=>!!g.buttons[i]?.pressed,n={jump:b(0)||b(12),roll:b(1)||b(2)||b(13)||g.axes[1]>.6,start:b(9)};held.stick=b(14)?-1:b(15)?1:Math.abs(g.axes[0])>.2?g.axes[0]:0;for(const k in n)if(n[k]&&!padOld[k]){if(mode==='title'||mode==='end'){if(k==='start'||k==='jump')begin()}else if(k==='start')pause(!paused);else act(k)}padOld=n}
 $('go').onclick=$('again').onclick=begin;$('pause').onclick=()=>{pause(!paused);$('pause').blur()};
+$('share').onclick=share;$('times').onclick=()=>{const show=$('top').hidden;if(show)board($('top'));$('top').hidden=!show;$('help').hidden=show;$('times').textContent=show?'How to play':'Leaderboard'};
 $('mute').onclick=()=>{muted=!muted;if(out)out.gain.value=muted?0:.5;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').blur()};
 addEventListener('blur',()=>{held.left=held.right=0;pause(true)});document.addEventListener('visibilitychange',()=>document.hidden&&pause(true));
 if(matchMedia('(pointer:coarse)').matches)$('help').textContent='Beat the turtle to the zoo! Drag left or right to steer. Tap or swipe up to jump the red hurdles. Swipe down to roll under the blue banners. Grab a hot dog to distract the turtle.';
 
+const scooter=new T.Group();{const bar=(x,y,z,w,h,d,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),lam(c));m.position.set(x,y,z);m.castShadow=true;scooter.add(m)};bar(0,.17,0,.42,.09,1.5,0x35b6e8);bar(0,.72,-.72,.09,1.15,.09,0x23202c);bar(0,1.28,-.7,.85,.09,.09,0x23202c);for(const z of[-.72,.68]){const m=new T.Mesh(new T.CylinderGeometry(.17,.17,.12,14),lam(0x23202c));m.rotation.z=Math.PI/2;m.position.set(0,.17,z);scooter.add(m)}scooter.visible=false;tur.root.add(scooter)}
 reset();let last=0,slow=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(window.game.manual)return;if(dt>.026&&!paused){if(++slow>45&&quality>.6){quality*=.8;slow=0;size()}}else slow=Math.max(0,slow-1);pad();if(!paused)for(let i=0;i<2;i++)step(dt/2);draw(paused?0:dt)}
 window.game={TUNE,racers,things,drops,act,step,draw,begin,order,get mode(){return mode},get clock(){return clock},manual:false};
