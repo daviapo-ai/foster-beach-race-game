@@ -1,6 +1,6 @@
 # foster-beach-race-game
 
-**Hurdle Hare**: a cartoon bunny races a cheating turtle along Chicago's lakefront, from Foster Beach to Lincoln Park Zoo. The race is rigged, so the turtle always wins.
+**Hurdle Hare**: a cartoon bunny races a tricky turtle along Chicago's lakefront, from Foster Beach to Lincoln Park Zoo. Can you beat him to the gate?
 
 ## Play
 
@@ -17,13 +17,13 @@ Game controller support is included but untested.
 
 ## Change it
 
-The whole game is in `index.html`. Speeds and the rigging are in `TUNE` near the top of the script. Set `rigged` to `false` for a fair race.
+The whole game is in `index.html`. Speeds and other settings are in `TUNE` near the top of the script.
 
 ## Test
 
 Run `npm install` and `npx playwright install chromium`, then:
 
-- `npm run test:balance` simulates 100 races at five skill levels and prints who won
+- `npm run test:balance` simulates 100 races at five skill levels and prints the results
 - `npm run test:controls` checks steering, jumping, rolling and pausing
 - `npm run screenshots` saves pictures to `tests/screenshots/`
 
