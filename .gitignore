@@ -1,0 +1,11 @@
+node_modules/
+package-lock.json
+tests/screenshots/
+.env
+.env.*
+# large map downloads; tools/map/get.py fetches them again
+tools/map/*.json
+!tools/map/route.json
+tools/map/*.png
+tools/map/baked.js
+__pycache__/
