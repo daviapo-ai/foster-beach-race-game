@@ -30,3 +30,11 @@ Run `npm install` and `npx playwright install chromium`, then:
 ## Map data
 
 The route's bends and the mini-map come from Overture Maps data. © OpenStreetMap contributors, Overture Maps Foundation. The scripts in `tools/map/` made them: run `get.py` for each data type, then `route.py`, then `bake.py`. They need `pyarrow`, `shapely` and `matplotlib`. Paste the resulting `baked.js` into `index.html`.
+
+## Contribute
+
+Want to make the game better? Please do. Fork the repository, make your change, run the tests above, and open a pull request that says what you changed. New obstacles, new turtle tricks, better scenery and bug fixes are all welcome. If you have an idea but don't want to code it, open an issue.
+
+## License
+
+The code is under the [MIT License](LICENSE). The map data in `tools/map/route.json` and the route data inside `index.html` come from OpenStreetMap, by way of Overture Maps, and stay under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
